@@ -158,6 +158,7 @@
       font-weight: 600;
       color: var(--green-dark);
       text-decoration: none;
+      cursor: pointer;
     }
 
     .hero {
@@ -196,6 +197,8 @@
       font-size: 0.92rem;
     }
 
+    .btn-amber:hover { background: var(--amber-dark); }
+
     .section-head {
       display: flex;
       align-items: center;
@@ -230,6 +233,7 @@
     }
 
     .thumb {
+      position: relative;
       height: 120px;
       border-radius: 12px;
       background: #e7efe9;
@@ -242,6 +246,25 @@
       height: 54px;
       border-radius: 50%;
       background: var(--green-dark);
+    }
+
+    .wish-toggle {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--green-dark);
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .wish-toggle.active {
+      background: var(--amber);
+      border-color: var(--amber);
     }
 
     .price {
@@ -281,12 +304,14 @@
     .social-row {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
     }
 
     .social-btn {
       width: 40px;
       height: 40px;
+      flex-shrink: 0;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.25);
       background: rgba(255, 255, 255, 0.08);
@@ -294,13 +319,16 @@
       display: grid;
       place-items: center;
       text-decoration: none;
-      transition: transform 0.2s ease, background 0.2s ease;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     }
 
-    .social-btn:hover {
-      background: var(--amber);
-      color: var(--green-dark);
+    .social-btn:hover,
+    .social-btn:focus-visible {
+      background: #f5a600;
+      border-color: #f5a600;
+      color: #043819;
       transform: translateY(-2px);
+      outline: none;
     }
 
     .social-btn svg {
@@ -340,7 +368,9 @@
 
     .modal {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
+      max-height: 85vh;
+      overflow-y: auto;
       background: #fff;
       border-radius: 16px;
       padding: 18px;
@@ -355,6 +385,40 @@
       border-radius: 10px;
       font-size: 0.95rem;
     }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+
+    .pay-box {
+      background: #f1f6f3;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      color: var(--green-dark);
+    }
+
+    .menu-links {
+      display: grid;
+      gap: 8px;
+    }
+
+    .menu-links a {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      color: var(--green-dark);
+      text-decoration: none;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -365,10 +429,10 @@
         <span>Shop Ghor</span>
       </a>
       <div class="header-actions">
-        <button class="icon-btn" id="wishBtn" title="Wishlist">♥<span class="badge" id="wishCount">0</span></button>
-        <button class="icon-btn" id="cartBtn" title="Cart">🛒<span class="badge" id="cartCount">0</span></button>
-        <button class="icon-btn" id="adminBtn" title="Admin Settings">⚙</button>
-        <button class="icon-btn" id="menuBtn" title="Menu">☰</button>
+        <button class="icon-btn" id="wishBtn" type="button" title="Wishlist" aria-label="Wishlist">♥<span class="badge" id="wishCount">0</span></button>
+        <button class="icon-btn" id="cartBtn" type="button" title="Cart" aria-label="Cart">🛒<span class="badge" id="cartCount">0</span></button>
+        <button class="icon-btn" id="adminBtn" type="button" title="Admin Settings" aria-label="Admin Settings">⚙</button>
+        <button class="icon-btn" id="menuBtn" type="button" title="Menu" aria-label="Menu">☰</button>
       </div>
     </div>
     <div class="marquee marquee-top">
@@ -391,7 +455,7 @@
 
   <main class="container" id="top">
     <div class="quick-pills">
-      <a class="pill" id="waPill" href="https://wa.me/8801356126495" target="_blank" rel="noopener">হোয়াটসঅ্যাপ: 01356126495</a>
+      <a class="pill" id="waPill" href="https://wa.me/8801356126495" target="_blank" rel="noopener noreferrer">হোয়াটসঅ্যাপ: 01356126495</a>
       <a class="pill" href="#products">এফআরপি রিমুভ</a>
       <a class="pill" href="#products">GSM টুলস</a>
     </div>
@@ -415,37 +479,90 @@
     <div class="footer-inner">
       <div>© Shop Ghor — GSM & Commerce</div>
       <div class="social-row" aria-label="Social links">
-        <a class="social-btn" href="https://facebook.com/" target="_blank" rel="noopener" aria-label="Facebook">
-          <svg viewBox="0 0 24 24"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H8v3.2h2.7V22h2.8z"/></svg>
+        <!-- Facebook -->
+        <a class="social-btn" href="https://www.facebook.com/shopghor" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H8v3.2h2.7V22h2.8z"/></svg>
         </a>
-        <a class="social-btn" id="waFooterBtn" href="https://wa.me/8801356126495" target="_blank" rel="noopener" aria-label="WhatsApp">
-          <svg viewBox="0 0 24 24"><path d="M20.5 3.5A11.8 11.8 0 0 0 12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.4zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.3-.4A9.8 9.8 0 0 1 2.2 12C2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9A9.7 9.7 0 0 1 21.8 12c0 5.4-4.4 9.8-9.8 9.8zm5.4-7.3c-.3-.1-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6-.1-.1-.7-1.7-1-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.4c.2.2 2.4 3.7 5.8 5 .8.4 1.5.6 2 .8.8.3 1.6.2 2.2.1.7-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.2-.3-.2-.6-.4z"/></svg>
+
+        <!-- WhatsApp -->
+        <a class="social-btn" id="waFooterBtn" href="https://wa.me/8801356126495" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 3.5A11.8 11.8 0 0 0 12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.4zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.3-.4A9.8 9.8 0 0 1 2.2 12C2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9A9.7 9.7 0 0 1 21.8 12c0 5.4-4.4 9.8-9.8 9.8zm5.4-7.3c-.3-.1-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6-.1-.1-.7-1.7-1-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.4c.2.2 2.4 3.7 5.8 5 .8.4 1.5.6 2 .8.8.3 1.6.2 2.2.1.7-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.2-.3-.2-.6-.4z"/></svg>
         </a>
-        <a class="social-btn" href="https://t.me/" target="_blank" rel="noopener" aria-label="Telegram">
-          <svg viewBox="0 0 24 24"><path d="M21.9 4.6 18.8 19.3c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.5.5-.9.5l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.1 14l-4.5-1.4c-1-.3-1-1 .2-1.5l17.5-6.7c.8-.3 1.6.2 1.6 1.2z"/></svg>
+
+        <!-- Telegram -->
+        <a class="social-btn" href="https://t.me/shopghor" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.9 4.6 18.8 19.3c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.5.5-.9.5l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.1 14l-4.5-1.4c-1-.3-1-1 .2-1.5l17.5-6.7c.8-.3 1.6.2 1.6 1.2z"/></svg>
         </a>
-        <a class="social-btn" href="https://instagram.com/" target="_blank" rel="noopener" aria-label="Instagram">
-          <svg viewBox="0 0 24 24"><path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8zm9.6 1.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+
+        <!-- Instagram -->
+        <a class="social-btn" href="https://www.instagram.com/shopghor" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8zm9.6 1.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
         </a>
-        <a class="social-btn" href="https://tiktok.com/" target="_blank" rel="noopener" aria-label="TikTok">
-          <svg viewBox="0 0 24 24"><path d="M16.6 2h-3.1v13.7a2.8 2.8 0 1 1-2.8-2.8c.3 0 .6 0 .9.1V9.9a6 6 0 1 0 5 5.9V8.8a8.4 8.4 0 0 0 4.9 1.6V7.3A5.3 5.3 0 0 1 16.6 2z"/></svg>
+
+        <!-- TikTok -->
+        <a class="social-btn" href="https://www.tiktok.com/@shopghor" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16.6 2h-3.1v13.7a2.8 2.8 0 1 1-2.8-2.8c.3 0 .6 0 .9.1V9.9a6 6 0 1 0 5 5.9V8.8a8.4 8.4 0 0 0 4.9 1.6V7.3A5.3 5.3 0 0 1 16.6 2z"/></svg>
         </a>
       </div>
     </div>
   </footer>
 
-  <button class="fab" id="supportFab" title="Support">🎧</button>
+  <button class="fab" id="supportFab" type="button" title="Support" aria-label="Support">🎧</button>
 
+  <!-- Admin Modal -->
   <div class="modal-backdrop" id="adminModal">
     <div class="modal">
       <h3>অ্যাডমিন সেটিংস</h3>
-      <label>হোয়াটসঅ্যাপ নম্বর</label>
+      <label for="waInput">হোয়াটসঅ্যাপ নম্বর</label>
       <input id="waInput" type="text" placeholder="01356126495" />
-      <label>বিকাশ / নগদ নম্বর</label>
+      <label for="payInput">বিকাশ / নগদ নম্বর</label>
       <input id="payInput" type="text" placeholder="বিকাশ/নগদ নম্বর দিন" />
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:6px;">
-        <button class="pill" id="closeAdmin" type="button">বন্ধ</button>
+        <button class="pill" data-close="adminModal" type="button">বন্ধ</button>
         <button class="btn-amber" id="saveAdmin" type="button">সেভ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div class="modal-backdrop" id="cartModal">
+    <div class="modal">
+      <h3>আপনার কার্ট</h3>
+      <div id="cartItems" style="display:grid; gap:8px;"></div>
+      <div class="pay-box" id="payInfoBox"></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; font-weight:800;">
+        <span>মোট:</span>
+        <span id="cartTotal">৳0</span>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:6px;">
+        <button class="pill" data-close="cartModal" type="button">বন্ধ</button>
+        <button class="btn-amber" id="checkoutWaBtn" type="button">হোয়াটসঅ্যাপে অর্ডার</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wishlist Modal -->
+  <div class="modal-backdrop" id="wishModal">
+    <div class="modal">
+      <h3>উইশলিস্ট</h3>
+      <div id="wishItems" style="display:grid; gap:8px;"></div>
+      <div style="display:flex; justify-content:flex-end; margin-top:6px;">
+        <button class="pill" data-close="wishModal" type="button">বন্ধ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu Modal -->
+  <div class="modal-backdrop" id="menuModal">
+    <div class="modal">
+      <h3>মেনু</h3>
+      <div class="menu-links">
+        <a href="#top" data-close="menuModal">হোম</a>
+        <a href="#products" data-close="menuModal">জনপ্রিয় পণ্য</a>
+        <a id="menuWaLink" href="https://wa.me/8801356126495" target="_blank" rel="noopener noreferrer">হোয়াটসঅ্যাপ সাপোর্ট</a>
+      </div>
+      <div style="display:flex; justify-content:flex-end; margin-top:6px;">
+        <button class="pill" data-close="menuModal" type="button">বন্ধ</button>
       </div>
     </div>
   </div>
@@ -464,62 +581,189 @@
       settings: JSON.parse(localStorage.getItem("sg_settings") || '{"wa":"01356126495","pay":""}')
     };
 
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function getWaHref() {
+      const cleanWa = (state.settings.wa || "01356126495").replace(/\D/g, "");
+      const num = cleanWa.startsWith("88") ? cleanWa : `88${cleanWa}`;
+      return `https://wa.me/${num}`;
+    }
+
     function saveState() {
       localStorage.setItem("sg_cart", JSON.stringify(state.cart));
       localStorage.setItem("sg_wish", JSON.stringify(state.wish));
       localStorage.setItem("sg_settings", JSON.stringify(state.settings));
       renderCounts();
+      renderProducts();
     }
 
     function renderCounts() {
-      document.getElementById("cartCount").textContent = state.cart.length;
+      const totalQty = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById("cartCount").textContent = totalQty;
       document.getElementById("wishCount").textContent = state.wish.length;
-      const cleanWa = (state.settings.wa || "01356126495").replace(/\D/g, "");
-      const waHref = cleanWa.startsWith("88") ? `https://wa.me/${cleanWa}` : `https://wa.me/88${cleanWa}`;
+      const waHref = getWaHref();
       const pill = document.getElementById("waPill");
       pill.textContent = `হোয়াটসঅ্যাপ: ${state.settings.wa || "01356126495"}`;
       pill.href = waHref;
       const waFooter = document.getElementById("waFooterBtn");
       if (waFooter) waFooter.href = waHref;
+      const menuWa = document.getElementById("menuWaLink");
+      if (menuWa) menuWa.href = waHref;
     }
 
     function renderProducts() {
       const grid = document.getElementById("productGrid");
-      grid.innerHTML = PRODUCTS.map(p => `
-        <article class="card">
-          <div class="thumb"><div class="thumb-dot"></div></div>
-          <div>
-            <div style="font-weight:700; margin-bottom:4px;">${p.name}</div>
-            <div class="price">৳${p.price}</div>
-          </div>
-          <button class="btn-add" onclick="addToCart(${p.id})">কার্টে যোগ করুন</button>
-        </article>
-      `).join("");
+      grid.innerHTML = PRODUCTS.map(p => {
+        const wished = state.wish.includes(p.id);
+        return `
+          <article class="card">
+            <div class="thumb">
+              <button class="wish-toggle ${wished ? "active" : ""}" type="button" onclick="toggleWish(${p.id})" aria-label="Wishlist">♥</button>
+              <div class="thumb-dot"></div>
+            </div>
+            <div>
+              <div style="font-weight:700; margin-bottom:4px;">${escapeHtml(p.name)}</div>
+              <div class="price">৳${p.price}</div>
+            </div>
+            <button class="btn-add" type="button" onclick="addToCart(${p.id})">কার্টে যোগ করুন</button>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
     }
 
     window.addToCart = function(id) {
       const item = PRODUCTS.find(p => p.id === id);
-      if (item) {
-        state.cart.push(item);
-        saveState();
-      }
+      if (!item) return;
+      const existing = state.cart.find(c => c.id === id);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+      saveState();
     };
 
-    const modal = document.getElementById("adminModal");
+    window.changeQty = function(id, delta) {
+      const idx = state.cart.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      saveState();
+      renderCartModal();
+    };
+
+    window.toggleWish = function(id) {
+      const i = state.wish.indexOf(id);
+      if (i > -1) state.wish.splice(i, 1);
+      else state.wish.push(id);
+      saveState();
+      renderWishModal();
+    };
+
+    function renderCartModal() {
+      const box = document.getElementById("cartItems");
+      const payBox = document.getElementById("payInfoBox");
+      payBox.textContent = state.settings.pay
+        ? `পেমেন্ট নম্বর (বিকাশ/নগদ): ${state.settings.pay}`
+        : "বিকাশ/নগদ নম্বর সেট করা নেই (⚙ অ্যাডমিন সেটিংস থেকে যোগ করুন)।";
+
+      if (!state.cart.length) {
+        box.innerHTML = `<div style="color:var(--muted);">কার্ট খালি আছে।</div>`;
+        document.getElementById("cartTotal").textContent = "৳0";
+        return;
+      }
+
+      let total = 0;
+      box.innerHTML = state.cart.map(item => {
+        const sub = item.price * item.qty;
+        total += sub;
+        return `
+          <div class="list-item">
+            <div>
+              <div style="font-weight:700;">${escapeHtml(item.name)}</div>
+              <div style="color:var(--muted); font-size:0.85rem;">৳${item.price} × ${item.qty} = ৳${sub}</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="pill" type="button" onclick="changeQty(${item.id}, -1)">-</button>
+              <button class="pill" type="button" onclick="changeQty(${item.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("cartTotal").textContent = `৳${total}`;
+    }
+
+    function renderWishModal() {
+      const box = document.getElementById("wishItems");
+      const items = PRODUCTS.filter(p => state.wish.includes(p.id));
+      if (!items.length) {
+        box.innerHTML = `<div style="color:var(--muted);">উইশলিস্ট খালি আছে।</div>`;
+        return;
+      }
+      box.innerHTML = items.map(p => `
+        <div class="list-item">
+          <div>
+            <div style="font-weight:700;">${escapeHtml(p.name)}</div>
+            <div style="color:var(--muted); font-size:0.85rem;">৳${p.price}</div>
+          </div>
+          <button class="btn-amber" type="button" onclick="addToCart(${p.id}); closeModal('wishModal'); renderCartModal(); openModal('cartModal');">কার্টে নিন</button>
+        </div>
+      `).join("");
+    }
+
+    document.querySelectorAll("[data-close]").forEach(el => {
+      el.addEventListener("click", () => closeModal(el.getAttribute("data-close")));
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+      backdrop.addEventListener("click", e => {
+        if (e.target === backdrop) backdrop.classList.remove("open");
+      });
+    });
+
+    document.getElementById("cartBtn").onclick = () => {
+      renderCartModal();
+      openModal("cartModal");
+    };
+
+    document.getElementById("wishBtn").onclick = () => {
+      renderWishModal();
+      openModal("wishModal");
+    };
+
+    document.getElementById("menuBtn").onclick = () => openModal("menuModal");
+
     document.getElementById("adminBtn").onclick = () => {
       document.getElementById("waInput").value = state.settings.wa || "";
       document.getElementById("payInput").value = state.settings.pay || "";
-      modal.classList.add("open");
+      openModal("adminModal");
     };
-    document.getElementById("closeAdmin").onclick = () => modal.classList.remove("open");
+
     document.getElementById("saveAdmin").onclick = () => {
       state.settings.wa = document.getElementById("waInput").value.trim() || "01356126495";
       state.settings.pay = document.getElementById("payInput").value.trim();
       saveState();
-      modal.classList.remove("open");
+      closeModal("adminModal");
     };
+
+    document.getElementById("checkoutWaBtn").onclick = () => {
+      if (!state.cart.length) return;
+      const lines = state.cart.map(c => `- ${c.name} (${c.qty}x) = ৳${c.price * c.qty}`);
+      const total = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
+      const payText = state.settings.pay ? `\nপেমেন্ট নম্বর: ${state.settings.pay}` : "";
+      const msg = encodeURIComponent(`Shop Ghor অর্ডার:\n${lines.join("\n")}\nমোট: ৳${total}${payText}`);
+      window.open(`${getWaHref()}?text=${msg}`, "_blank", "noopener noreferrer");
+    };
+
     document.getElementById("supportFab").onclick = () => {
-      window.open(document.getElementById("waPill").href, "_blank", "noopener");
+      window.open(getWaHref(), "_blank", "noopener noreferrer");
     };
 
     renderProducts();
